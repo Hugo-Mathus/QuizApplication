@@ -58,6 +58,10 @@ public final class QuizSession {
         return currentQuestion;
     }
 
+    public int getCurrentQuestionNumber() {
+        return answers.size() + 1;
+    }
+
     void initialize() {
         iterator = quiz.createIterator();
         if (!iterator.hasNext()) {

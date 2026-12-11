@@ -1,6 +1,21 @@
 # Refactoring record and future template
 
-This is a template. No refactoring has been performed at the documentation stage.
+This document records actual refactoring evidence after implementation. The entry below is limited to a behavior-preserving responsibility clarification.
+
+## 2026-12-11 — Clarify current-question view construction
+
+- **Stage/baseline:** Stage 13, after the Stage 12 validation baseline.
+- **Files/classes changed:** `QuizSession`, `QuizService`.
+- **Before:** `QuizService` calculated the current question number from the session’s answer list and assembled the `QuestionView` inline while retrieving the current question multiple times.
+- **After:** `QuizSession` exposes `getCurrentQuestionNumber()`, and `QuizService.toQuestionView()` owns the conversion from a session’s current question to the redacted view.
+- **Reason:** The session owns answer position; the service owns the REST-facing view. The change removes repeated access and makes each responsibility easier to explain and test.
+- **Pattern impact:** Factory Method, Builder, Adapter, Facade, Strategy, State, and Iterator remain unchanged and identifiable.
+- **Architecture impact:** No change to the three components, service boundaries, data ownership, REST flow, or RabbitMQ flow.
+- **Behavior impact:** None intended. Question numbering, redaction, and answer progression remain unchanged.
+- **Tests run:** `mvn test`; `mvn package -DskipTests` on 2026-12-11.
+- **Acceptance criteria checked:** AC-14–AC-21, AC-23–AC-25, with the full automated suite passing.
+- **UML/contracts impact:** None.
+- **Follow-up:** Perform final live-process validation when RabbitMQ is available.
 
 ## Refactoring entry
 

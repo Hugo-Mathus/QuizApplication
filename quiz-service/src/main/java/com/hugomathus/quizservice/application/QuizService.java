@@ -52,11 +52,7 @@ public final class QuizService {
         if (!(session.getState() instanceof InProgressState)) {
             throw new IllegalStateException("Quiz is not in progress");
         }
-        return new QuestionView(
-                session.getAnswers().size() + 1,
-                session.getQuiz().getNumberOfQuestions(),
-                session.getCurrentQuestion().getText(),
-                session.getCurrentQuestion().getOptions());
+        return toQuestionView(session);
     }
 
     public boolean submitAnswer(String quizId, int answer) {
@@ -91,6 +87,15 @@ public final class QuizService {
             throw new QuizNotFoundException(quizId);
         }
         return session;
+    }
+
+    private QuestionView toQuestionView(QuizSession session) {
+        Question question = session.getCurrentQuestion();
+        return new QuestionView(
+                session.getCurrentQuestionNumber(),
+                session.getQuiz().getNumberOfQuestions(),
+                question.getText(),
+                question.getOptions());
     }
 
     private QuizSubmitted createSubmission(QuizSession session) {
