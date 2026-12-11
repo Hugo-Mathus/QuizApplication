@@ -1,10 +1,13 @@
 package com.hugomathus.quizservice.quiz;
 
+import com.hugomathus.quizservice.iterator.QuestionCollection;
+import com.hugomathus.quizservice.iterator.QuestionIterator;
+import com.hugomathus.quizservice.iterator.QuizIterator;
 import com.hugomathus.quizservice.question.Question;
 
 import java.util.List;
 
-public final class Quiz {
+public final class Quiz implements QuestionCollection {
 
     private final String id;
     private final int numberOfQuestions;
@@ -38,5 +41,10 @@ public final class Quiz {
 
     public List<Question> getQuestions() {
         return questions;
+    }
+
+    @Override
+    public QuestionIterator createIterator() {
+        return new QuizIterator(questions);
     }
 }
