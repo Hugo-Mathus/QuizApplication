@@ -18,7 +18,7 @@ package "console-app" {
         - scoreClient: ScoreClient
         + createQuiz(amount: int, category: String, difficulty: Difficulty): String
         + getCurrentQuestion(quizId: String): QuestionView
-        + submitAnswer(quizId: String, answer: int): void
+        + submitAnswer(quizId: String, answer: int): boolean
         + submitQuiz(quizId: String): void
         + getResults(quizId: String): QuizResult
     }
@@ -202,7 +202,7 @@ package "quiz-service" {
 
             + createQuiz(amount: int, category: String, difficulty: Difficulty): String
             + getCurrentQuestion(quizId: String): QuestionView
-            + submitAnswer(quizId: String, answer: int): void
+            + submitAnswer(quizId: String, answer: int): boolean
             + submitQuiz(quizId: String): void
         }
 
@@ -279,6 +279,8 @@ package "score-service" {
 
         class QuizResult {
             - quizId: String
+            - category: String
+            - difficulty: Difficulty
             - totalQuestions: int
             - correctAnswers: int
             - incorrectAnswers: int
@@ -294,7 +296,7 @@ package "score-service" {
             + findById(quizId: String): QuizResult
         }
 
-        ScoreController --> QuizResultStore
+        ScoreController --> ScoreService
         ScoreService ..> ScoringStrategy : uses
         ScoreService --> QuizResultStore
         ScoreService ..> QuizResult : creates

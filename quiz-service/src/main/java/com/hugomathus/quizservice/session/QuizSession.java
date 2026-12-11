@@ -47,6 +47,10 @@ public final class QuizSession {
         return state;
     }
 
+    public Quiz getQuiz() {
+        return quiz;
+    }
+
     public Question getCurrentQuestion() {
         if (currentQuestion == null) {
             throw new IllegalStateException("Quiz has not started");

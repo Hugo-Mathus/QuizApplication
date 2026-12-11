@@ -13,7 +13,7 @@ class QuizFacade {
 
     + createQuiz(amount: int, category: String, difficulty: Difficulty): String
     + getCurrentQuestion(quizId: String): QuestionView
-    + submitAnswer(quizId: String, answer: int): void
+    + submitAnswer(quizId: String, answer: int): boolean
     + submitQuiz(quizId: String): void
     + getResults(quizId: String): QuizResult
 }
@@ -23,7 +23,7 @@ class QuizClient {
 
     + createQuiz(amount: int, category: String, difficulty: Difficulty): String
     + getCurrentQuestion(quizId: String): QuestionView
-    + submitAnswer(quizId: String, answer: int): void
+    + submitAnswer(quizId: String, answer: int): boolean
     + submitQuiz(quizId: String): void
 }
 
