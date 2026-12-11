@@ -20,7 +20,6 @@ class WeightedScoring {
 }
 
 class ScoreService {
-    - strategy: ScoringStrategy
     + calculateResult(submission: QuizSubmitted): QuizResult
     - selectStrategy(difficulty: Difficulty): ScoringStrategy
 }
@@ -33,6 +32,8 @@ enum Difficulty {
 
 class QuizResult {
     - quizId: String
+    - category: String
+    - difficulty: Difficulty
     - totalQuestions: int
     - correctAnswers: int
     - incorrectAnswers: int
