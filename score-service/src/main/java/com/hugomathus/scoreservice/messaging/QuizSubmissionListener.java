@@ -1,6 +1,7 @@
 package com.hugomathus.scoreservice.messaging;
 
 import com.hugomathus.scoreservice.application.ScoreService;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 
 public final class QuizSubmissionListener {
 
@@ -13,6 +14,7 @@ public final class QuizSubmissionListener {
         this.scoreService = scoreService;
     }
 
+    @RabbitListener(queues = RabbitScoreConfiguration.QUEUE_NAME)
     public void receive(QuizSubmitted submission) {
         scoreService.calculateResult(submission);
     }
