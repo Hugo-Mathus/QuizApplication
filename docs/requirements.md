@@ -17,8 +17,8 @@ This document records the requirements supplied in the Codex handoff. A requirem
 | PR-07 | Call an open public API. | Quiz Service calls Open Trivia Database. |
 | PR-08 | Create at least one REST API. | Quiz Service and Score Service REST endpoints. |
 | PR-09 | Use Apache Kafka or RabbitMQ. | RabbitMQ queue `quiz.submissions`. |
-| PR-10 | Refactor and explain cleaner separation and maintainability. | [Refactoring template](refactoring.md), to be completed after implementation. |
-| PR-11 | Create a 5–10 minute video focused on the code implementation. | Video outline in [README](../README.md); evidence is future work. |
+| PR-10 | Refactor and explain cleaner separation and maintainability. | [Refactoring record](refactoring.md). |
+| PR-11 | Create a 5–10 minute video focused on the code implementation. | The [video presentation guide](video-presentation.md) targets exactly 5:00. Recording and export are pending. |
 
 ## Approved functional scope
 
@@ -66,8 +66,8 @@ Use cases and acceptance criteria are in [use-cases.md](use-cases.md) and [accep
 
 ## Open items and evidence limits
 
-1. The checkout contains no `docs/uml/` files, so consistency with actual PlantUML could not be verified. Before implementation, restore or attach the expected UML and compare signatures.
-2. `QuizResult` must explicitly include category and difficulty because the displayed example requires them; this documentation treats them as required result fields pending UML confirmation.
+1. The [Stage 14 validation report](validation.md) lists the remaining UML discrepancies and the evidence for the live workflow.
+2. `QuizResult` includes category and difficulty in the result API and class diagram. The console summary currently omits those fields.
 3. The answer request should include `questionNumber` to prevent a stale repeated request from being applied to the next question. This is a proposed contract safeguard, not an approved UML change.
 4. Score Service’s `404` cannot distinguish pending from unknown using only its result store. The console therefore polls only for a known submitted ID and uses a proposed 1-second interval with a 10-second total deadline.
 5. Message validation needs enough information to validate answer bounds. The preferred proposal is to include aligned option counts, but this is pending approval and is not silently treated as a new approved scope item.

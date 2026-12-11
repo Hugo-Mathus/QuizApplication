@@ -19,7 +19,7 @@ public class RabbitQuizConfiguration {
 
     @Bean
     Queue quizSubmissionQueue() {
-        return new Queue(QUEUE_NAME, false);
+        return new Queue(QUEUE_NAME, true);
     }
 
     @Bean
@@ -37,7 +37,7 @@ public class RabbitQuizConfiguration {
     @Bean
     RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory) {
         RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
-        rabbitTemplate.setMessageConverter(new Jackson2JsonMessageConverter());
+        rabbitTemplate.setMessageConverter(new Jackson2JsonMessageConverter()); //converts JSON to Java and vice versa
         rabbitTemplate.setMandatory(true);
         return rabbitTemplate;
     }

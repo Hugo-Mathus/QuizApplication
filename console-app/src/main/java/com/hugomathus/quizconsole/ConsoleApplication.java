@@ -1,8 +1,37 @@
 package com.hugomathus.quizconsole;
 
+import java.util.List;
 import java.util.Scanner;
 
 public final class ConsoleApplication {
+
+    private static final String ANY_CATEGORY = "Any Category";
+    // IDs and labels from the Open Trivia Database category catalog.
+    private static final List<Category> CATEGORIES = List.of(
+            new Category("9", "General Knowledge"),
+            new Category("10", "Entertainment: Books"),
+            new Category("11", "Entertainment: Film"),
+            new Category("12", "Entertainment: Music"),
+            new Category("13", "Entertainment: Musicals & Theatres"),
+            new Category("14", "Entertainment: Television"),
+            new Category("15", "Entertainment: Video Games"),
+            new Category("16", "Entertainment: Board Games"),
+            new Category("17", "Science & Nature"),
+            new Category("18", "Science: Computers"),
+            new Category("19", "Science: Mathematics"),
+            new Category("20", "Mythology"),
+            new Category("21", "Sports"),
+            new Category("22", "Geography"),
+            new Category("23", "History"),
+            new Category("24", "Politics"),
+            new Category("25", "Art"),
+            new Category("26", "Celebrities"),
+            new Category("27", "Animals"),
+            new Category("28", "Vehicles"),
+            new Category("29", "Entertainment: Comics"),
+            new Category("30", "Science: Gadgets"),
+            new Category("31", "Entertainment: Japanese Anime & Manga"),
+            new Category("32", "Entertainment: Cartoon & Animations"));
 
     private final QuizFacade facade;
     private final Scanner scanner;
@@ -36,8 +65,7 @@ public final class ConsoleApplication {
 
     private void playQuiz() {
         int amount = readAmount();
-        System.out.println("Enter category or Any Category:");
-        String category = scanner.nextLine().trim();
+        String category = readCategory();
         Difficulty difficulty = readDifficulty();
         String quizId = facade.createQuiz(amount, category, difficulty);
 
@@ -68,6 +96,29 @@ public final class ConsoleApplication {
             }
             System.out.println("Please enter a number from 1 to 10.");
         }
+    }
+
+    private String readCategory() {
+        System.out.println("Categories");
+        System.out.println("0. " + ANY_CATEGORY);
+        for (Category category : CATEGORIES) {
+            System.out.println(category.id() + ". " + category.name());
+        }
+
+        while (true) {
+            System.out.println("Choose a category number from the menu:");
+            String choice = scanner.nextLine().trim();
+            if (choice.equals("0") || choice.equalsIgnoreCase(ANY_CATEGORY)) {
+                return ANY_CATEGORY;
+            }
+            if (CATEGORIES.stream().anyMatch(category -> category.id().equals(choice))) {
+                return choice;
+            }
+            System.out.println("Please choose one of the displayed category numbers.");
+        }
+    }
+
+    private record Category(String id, String name) {
     }
 
     private Difficulty readDifficulty() {
