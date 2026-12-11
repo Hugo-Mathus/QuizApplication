@@ -14,6 +14,7 @@ The approved scope, UML inventory, requirements, use cases, acceptance criteria,
 - [Contracts](docs/contracts/)
 - [Staged prompt plan](docs/prompts/README.md)
 - [Refactoring record/template](docs/refactoring.md)
+- [Validation report](docs/validation.md)
 
 ## Architecture
 
