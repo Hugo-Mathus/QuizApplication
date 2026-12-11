@@ -1,0 +1,101 @@
+@startuml
+
+title QuizApplication - Submit Quiz Sequence
+
+actor User
+
+participant ConsoleApplication as Console
+participant QuizFacade as Facade
+participant QuizClient as Client
+participant QuizController as Controller
+participant QuizService as Service
+participant QuizSessionStore as Store
+participant QuizSession as Session
+participant CompletedState as State
+participant RabbitQuizPublisher as Publisher
+queue "RabbitMQ" as Broker
+
+Console -> Facade : submitQuiz(quizId)
+Facade -> Client : submitQuiz(quizId)
+
+Client -> Controller : POST /api/quizzes/{quizId}/submit
+
+Controller -> Service : submitQuiz(quizId)
+
+Service -> Store : findById(quizId)
+Store --> Service : QuizSession
+
+Service -> Session : getState()
+Session --> Service : QuizState
+
+alt Quiz is completed and not submitted
+
+    Service -> Service : Create QuizSubmitted message
+
+    Service -> Publisher : publish(submission)
+
+    Publisher -> Broker : Publish QuizSubmitted
+
+    alt Publication successful
+
+        Broker --> Publisher : Publisher confirmation
+
+        Publisher --> Service : Success
+
+        Service -> Session : submit()
+
+        Session -> State : submit(session)
+
+        State -> Session : setState(SubmittedState)
+
+        State --> Session : Success
+
+        Session --> Service : Success
+
+        Service --> Controller : Submission accepted
+
+        Controller --> Client : HTTP 202 Accepted
+
+        Client --> Facade : Success
+
+        Facade --> Console : Success
+
+        Console --> User : Quiz submitted successfully
+        Console --> User : Calculating results...
+
+    else Publication failed
+
+        Publisher --> Service : Publication error
+
+        note right of Session
+            Remains in CompletedState.
+            Recorded answers are preserved.
+        end note
+
+        Service --> Controller : Broker unavailable
+
+        Controller --> Client : HTTP 503 Service Unavailable
+
+        Client --> Facade : Error
+
+        Facade --> Console : Error
+
+        Console --> User : Submission failed. Retry or exit.
+
+    end
+
+else Quiz is incomplete or already submitted
+
+    Service --> Controller : Invalid session state
+
+    Controller --> Client : HTTP 409 Conflict
+
+    Client --> Facade : Error
+
+    Facade --> Console : Error
+
+    Console --> User : Quiz cannot be submitted
+
+end
+
+@enduml

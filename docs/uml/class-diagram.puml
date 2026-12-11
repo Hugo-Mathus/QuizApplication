@@ -1,0 +1,324 @@
+@startuml
+
+title QuizApplication - Overall Class Diagram
+
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "console-app" {
+
+    class ConsoleApplication {
+        - facade: QuizFacade
+        + run(): void
+    }
+
+    class QuizFacade <<Facade>> {
+        - quizClient: QuizClient
+        - scoreClient: ScoreClient
+        + createQuiz(amount: int, category: String, difficulty: Difficulty): String
+        + getCurrentQuestion(quizId: String): QuestionView
+        + submitAnswer(quizId: String, answer: int): void
+        + submitQuiz(quizId: String): void
+        + getResults(quizId: String): QuizResult
+    }
+
+    class QuizClient {
+        - baseUrl: String
+    }
+
+    class ScoreClient {
+        - baseUrl: String
+    }
+
+    ConsoleApplication --> QuizFacade
+    QuizFacade --> QuizClient
+    QuizFacade --> ScoreClient
+}
+
+package "quiz-service" {
+
+    package "Factory Method" {
+
+        interface Question {
+            + getText(): String
+            + getOptions(): List<String>
+            + getCorrectAnswer(): String
+        }
+
+        class MultipleChoiceQuestion
+
+        class TrueFalseQuestion
+
+        abstract class QuestionFactory {
+            + {abstract} createQuestion(text: String, options: List<String>, correctAnswer: String): Question
+        }
+
+        class MultipleChoiceFactory
+
+        class TrueFalseFactory
+
+        Question <|.. MultipleChoiceQuestion
+        Question <|.. TrueFalseQuestion
+
+        QuestionFactory <|-- MultipleChoiceFactory
+        QuestionFactory <|-- TrueFalseFactory
+
+        MultipleChoiceFactory ..> MultipleChoiceQuestion : creates
+        TrueFalseFactory ..> TrueFalseQuestion : creates
+    }
+
+    package "Builder" {
+
+        class Quiz {
+            - id: String
+            - numberOfQuestions: int
+            - category: String
+            - difficulty: Difficulty
+            - questions: List<Question>
+            + createIterator(): QuestionIterator
+        }
+
+        class QuizBuilder {
+            + setNumberOfQuestions(number: int): QuizBuilder
+            + setCategory(category: String): QuizBuilder
+            + setDifficulty(difficulty: Difficulty): QuizBuilder
+            + setQuestions(questions: List<Question>): QuizBuilder
+            + build(): Quiz
+        }
+
+        enum Difficulty {
+            EASY
+            MEDIUM
+            HARD
+        }
+
+        QuizBuilder ..> Quiz : builds
+        Quiz --> Difficulty
+        Quiz "1" o-- "1..10" Question
+    }
+
+    package "Adapter" {
+
+        interface QuestionProvider {
+            + getQuestions(amount: int, category: String, difficulty: Difficulty): List<Question>
+        }
+
+        class TriviaAPIAdapter {
+            - apiClient: TriviaAPIClient
+            + getQuestions(amount: int, category: String, difficulty: Difficulty): List<Question>
+            - convertQuestion(data: TriviaQuestion): Question
+        }
+
+        class TriviaAPIClient {
+            - baseUrl: String
+            + fetchQuestions(amount: int, category: String, difficulty: Difficulty): List<TriviaQuestion>
+        }
+
+        class TriviaQuestion
+
+        QuestionProvider <|.. TriviaAPIAdapter
+        TriviaAPIAdapter --> TriviaAPIClient
+        TriviaAPIClient ..> TriviaQuestion
+        TriviaAPIAdapter ..> QuestionFactory
+    }
+
+    package "State" {
+
+        class QuizSession {
+            - quiz: Quiz
+            - state: QuizState
+            - answers: List<Integer>
+            - iterator: QuestionIterator
+            - currentQuestion: Question
+
+            + start(): void
+            + submitAnswer(answer: int): void
+            + submit(): void
+            + setState(state: QuizState): void
+            + getState(): QuizState
+            + getCurrentQuestion(): Question
+            - advanceQuestion(): void
+        }
+
+        interface QuizState {
+            + start(session: QuizSession): void
+            + submitAnswer(session: QuizSession, answer: int): void
+            + submit(session: QuizSession): void
+        }
+
+        class CreatedState
+        class InProgressState
+        class CompletedState
+        class SubmittedState
+
+        QuizSession --> QuizState
+        QuizSession --> Quiz
+
+        QuizState <|.. CreatedState
+        QuizState <|.. InProgressState
+        QuizState <|.. CompletedState
+        QuizState <|.. SubmittedState
+
+        CreatedState ..> InProgressState
+        InProgressState ..> CompletedState
+        CompletedState ..> SubmittedState
+    }
+
+    package "Iterator" {
+
+        interface QuestionIterator {
+            + hasNext(): boolean
+            + next(): Question
+        }
+
+        class QuizIterator {
+            - questions: List<Question>
+            - position: int
+            + hasNext(): boolean
+            + next(): Question
+        }
+
+        interface QuestionCollection {
+            + createIterator(): QuestionIterator
+        }
+
+        QuestionIterator <|.. QuizIterator
+        QuestionCollection <|.. Quiz
+
+        Quiz ..> QuizIterator : creates
+        QuizSession --> QuestionIterator : uses
+        QuizIterator --> Question : traverses
+    }
+
+    package "Application" {
+
+        class QuizController
+
+        class QuizService {
+            - questionProvider: QuestionProvider
+            - sessionStore: QuizSessionStore
+            - publisher: QuizPublisher
+
+            + createQuiz(amount: int, category: String, difficulty: Difficulty): String
+            + getCurrentQuestion(quizId: String): QuestionView
+            + submitAnswer(quizId: String, answer: int): void
+            + submitQuiz(quizId: String): void
+        }
+
+        class QuizSessionStore {
+            - sessions: Map<String, QuizSession>
+            + save(session: QuizSession): void
+            + findById(quizId: String): QuizSession
+        }
+
+        class QuestionView {
+            - questionNumber: int
+            - totalQuestions: int
+            - text: String
+            - options: List<String>
+        }
+
+        QuizController --> QuizService
+        QuizService --> QuestionProvider
+        QuizService ..> QuizBuilder
+        QuizService --> QuizSessionStore
+        QuizService ..> QuizSession
+        QuizService ..> QuestionView
+
+        QuizSessionStore o-- QuizSession
+    }
+
+    package "Messaging" {
+
+        interface QuizPublisher {
+            + publish(submission: QuizSubmitted): void
+        }
+
+        class RabbitQuizPublisher {
+            + publish(submission: QuizSubmitted): void
+        }
+
+        class QuizSubmitted
+
+        QuizPublisher <|.. RabbitQuizPublisher
+        QuizService --> QuizPublisher
+        QuizService ..> QuizSubmitted
+        RabbitQuizPublisher ..> QuizSubmitted
+    }
+}
+
+package "score-service" {
+
+    package "Strategy" {
+
+        interface ScoringStrategy {
+            + calculateScore(correctAnswers: int, totalQuestions: int): int
+            + calculateMaxScore(totalQuestions: int): int
+        }
+
+        class StandardScoring
+
+        class WeightedScoring {
+            - weight: int
+        }
+
+        ScoringStrategy <|.. StandardScoring
+        ScoringStrategy <|.. WeightedScoring
+    }
+
+    package "Application" {
+
+        class ScoreController
+
+        class ScoreService {
+            - resultStore: QuizResultStore
+            + calculateResult(submission: QuizSubmitted): QuizResult
+            - selectStrategy(difficulty: Difficulty): ScoringStrategy
+        }
+
+        class QuizResult {
+            - quizId: String
+            - totalQuestions: int
+            - correctAnswers: int
+            - incorrectAnswers: int
+            - pointsEarned: int
+            - maxPoints: int
+            - accuracy: double
+            - scoringMethod: String
+        }
+
+        class QuizResultStore {
+            - results: Map<String, QuizResult>
+            + saveIfAbsent(result: QuizResult): boolean
+            + findById(quizId: String): QuizResult
+        }
+
+        ScoreController --> QuizResultStore
+        ScoreService ..> ScoringStrategy : uses
+        ScoreService --> QuizResultStore
+        ScoreService ..> QuizResult : creates
+
+        QuizResultStore o-- QuizResult
+    }
+
+    package "Messaging" {
+
+        class QuizSubmissionListener {
+            + receive(submission: QuizSubmitted): void
+        }
+
+        class "QuizSubmitted" as ReceivedSubmission
+
+        QuizSubmissionListener --> ScoreService
+        QuizSubmissionListener ..> ReceivedSubmission
+        ScoreService ..> ReceivedSubmission
+    }
+}
+
+QuizClient ..> QuizController : REST / JSON
+ScoreClient ..> ScoreController : REST / JSON
+
+RabbitQuizPublisher ..> QuizSubmissionListener : RabbitMQ / JSON
+
+@enduml

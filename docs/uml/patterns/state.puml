@@ -1,0 +1,62 @@
+@startuml
+
+title QuizApplication - State Pattern
+
+class QuizSession {
+    - quiz: Quiz
+    - state: QuizState
+    - answers: List<Integer>
+
+    + QuizSession(quiz: Quiz)
+    + start(): void
+    + submitAnswer(answer: int): void
+    + submit(): void
+    + setState(state: QuizState): void
+    + getState(): QuizState
+}
+
+interface QuizState {
+    + start(session: QuizSession): void
+    + submitAnswer(session: QuizSession, answer: int): void
+    + submit(session: QuizSession): void
+}
+
+class CreatedState {
+    + start(session: QuizSession): void
+    + submitAnswer(session: QuizSession, answer: int): void
+    + submit(session: QuizSession): void
+}
+
+class InProgressState {
+    + start(session: QuizSession): void
+    + submitAnswer(session: QuizSession, answer: int): void
+    + submit(session: QuizSession): void
+}
+
+class CompletedState {
+    + start(session: QuizSession): void
+    + submitAnswer(session: QuizSession, answer: int): void
+    + submit(session: QuizSession): void
+}
+
+class SubmittedState {
+    + start(session: QuizSession): void
+    + submitAnswer(session: QuizSession, answer: int): void
+    + submit(session: QuizSession): void
+}
+
+class Quiz
+
+QuizSession --> QuizState : delegates behavior
+QuizSession --> Quiz : contains
+
+QuizState <|.. CreatedState
+QuizState <|.. InProgressState
+QuizState <|.. CompletedState
+QuizState <|.. SubmittedState
+
+CreatedState ..> InProgressState : transitions to
+InProgressState ..> CompletedState : transitions to
+CompletedState ..> SubmittedState : transitions to
+
+@enduml

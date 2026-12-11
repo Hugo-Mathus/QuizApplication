@@ -1,0 +1,51 @@
+@startuml
+
+title QuizApplication - Factory Method Pattern
+
+interface Question {
+    + getText(): String
+    + getOptions(): List<String>
+    + getCorrectAnswer(): String
+}
+
+class MultipleChoiceQuestion {
+    - text: String
+    - options: List<String>
+    - correctAnswer: String
+    + getText(): String
+    + getOptions(): List<String>
+    + getCorrectAnswer(): String
+}
+
+class TrueFalseQuestion {
+    - text: String
+    - correctAnswer: String
+    + getText(): String
+    + getOptions(): List<String>
+    + getCorrectAnswer(): String
+}
+
+abstract class QuestionFactory {
+    + {abstract} createQuestion(text: String, options: List<String>, correctAnswer: String): Question
+}
+
+class MultipleChoiceFactory {
+    + createQuestion(text: String, options: List<String>, correctAnswer: String): Question
+}
+
+class TrueFalseFactory {
+    + createQuestion(text: String, options: List<String>, correctAnswer: String): Question
+}
+
+Question <|.. MultipleChoiceQuestion
+Question <|.. TrueFalseQuestion
+
+QuestionFactory <|-- MultipleChoiceFactory
+QuestionFactory <|-- TrueFalseFactory
+
+QuestionFactory ..> Question
+
+MultipleChoiceFactory ..> MultipleChoiceQuestion : creates
+TrueFalseFactory ..> TrueFalseQuestion : creates
+
+@enduml

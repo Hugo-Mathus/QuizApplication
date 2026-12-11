@@ -1,0 +1,104 @@
+@startuml
+
+title QuizApplication - Create Quiz Sequence
+
+actor User
+
+participant ConsoleApplication as Console
+participant QuizFacade as Facade
+participant QuizClient as Client
+participant QuizController as Controller
+participant QuizService as Service
+participant TriviaAPIAdapter as Adapter
+participant TriviaAPIClient as APIClient
+participant "Open Trivia Database" as API
+participant QuestionFactory as Factory
+participant QuizBuilder as Builder
+participant QuizSession as Session
+participant QuizSessionStore as Store
+
+User -> Console : Enter amount, category, difficulty
+
+Console -> Console : Validate input
+
+Console -> Facade : createQuiz(amount, category, difficulty)
+
+Facade -> Client : createQuiz(amount, category, difficulty)
+
+Client -> Controller : POST /api/quizzes
+
+Controller -> Service : createQuiz(amount, category, difficulty)
+
+Service -> Service : Validate configuration
+
+Service -> Adapter : getQuestions(amount, category, difficulty)
+
+Adapter -> APIClient : fetchQuestions(amount, category, difficulty)
+
+APIClient -> API : HTTP GET request
+
+API --> APIClient : JSON response
+
+alt Questions retrieved successfully
+
+    APIClient --> Adapter : List<TriviaQuestion>
+
+    loop For each retrieved question
+
+        Adapter -> Adapter : Select appropriate factory
+
+        Adapter -> Factory : createQuestion(text, options, correctAnswer)
+
+        Factory --> Adapter : Question
+
+    end
+
+    Adapter --> Service : List<Question>
+
+    Service -> Builder : setNumberOfQuestions(amount)
+    Service -> Builder : setCategory(category)
+    Service -> Builder : setDifficulty(difficulty)
+    Service -> Builder : setQuestions(questions)
+    Service -> Builder : build()
+
+    Builder --> Service : Quiz
+
+    create Session
+    Service -> Session : new QuizSession(quiz)
+
+    Service -> Session : start()
+
+    Session -> Session : Initialize iterator
+    Session -> Session : Change state to InProgressState
+
+    Service -> Store : save(session)
+
+    Service --> Controller : quizId
+
+    Controller --> Client : HTTP 201 Created + quizId
+
+    Client --> Facade : quizId
+
+    Facade --> Console : quizId
+
+    Console --> User : Quiz created successfully
+
+else Public API unavailable or insufficient questions
+
+    APIClient --> Adapter : Error
+
+    Adapter --> Service : Error
+
+    Service --> Controller : Error
+
+    Controller --> Client : HTTP error response
+
+    Client --> Facade : Error
+
+    Facade --> Console : Error
+
+    Console --> User : Display error and retry options
+
+end
+
+@enduml

@@ -1,0 +1,88 @@
+@startuml
+
+title QuizApplication - Calculate Score Sequence
+
+queue "RabbitMQ" as Broker
+participant QuizSubmissionListener as Listener
+participant ScoreService as Service
+participant QuizResultStore as Store
+participant StandardScoring as Standard
+participant WeightedScoring as Weighted
+participant QuizResult as Result
+
+Broker -> Listener : Deliver QuizSubmitted
+
+Listener -> Service : calculateResult(submission)
+
+Service -> Service : Validate submission
+
+alt Valid submission
+
+    Service -> Store : findById(quizId)
+    Store --> Service : Existing result or null
+
+    alt Submission has not been processed
+
+        Service -> Service : Compare user answers with correct answers
+
+        Service -> Service : Count correct and incorrect answers
+
+        Service -> Service : selectStrategy(difficulty)
+
+        alt Difficulty is EASY
+
+            Service -> Standard : calculateScore(correctAnswers, totalQuestions)
+            Standard --> Service : pointsEarned
+
+            Service -> Standard : calculateMaxScore(totalQuestions)
+            Standard --> Service : maxPoints
+
+        else Difficulty is MEDIUM or HARD
+
+            note right of Weighted
+                MEDIUM: weight = 2
+                HARD: weight = 3
+            end note
+
+            Service -> Weighted : calculateScore(correctAnswers, totalQuestions)
+            Weighted --> Service : pointsEarned
+
+            Service -> Weighted : calculateMaxScore(totalQuestions)
+            Weighted --> Service : maxPoints
+
+        end
+
+        Service -> Service : Calculate accuracy
+
+        create Result
+        Service -> Result : new QuizResult(...)
+
+        Service -> Store : saveIfAbsent(result)
+        Store --> Service : Storage outcome
+
+        Service -> Store : findById(quizId)
+        Store --> Service : Stored QuizResult
+
+        Service --> Listener : QuizResult
+
+    else Submission already processed
+
+        Service --> Listener : Existing QuizResult
+
+    end
+
+    Listener --> Broker : Acknowledge message
+
+else Invalid submission
+
+    Service --> Listener : Validation error
+
+    Listener --> Broker : Reject message without requeue
+
+    note right of Store
+        No result is created.
+    end note
+
+end
+
+@enduml

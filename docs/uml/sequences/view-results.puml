@@ -1,0 +1,91 @@
+@startuml
+
+title QuizApplication - View Results Sequence
+
+actor User
+
+participant ConsoleApplication as Console
+participant QuizFacade as Facade
+participant ScoreClient as Client
+participant ScoreController as Controller
+participant QuizResultStore as Store
+
+Console -> Facade : getResults(quizId)
+
+Facade -> Facade : Start timeout timer
+
+loop Until result is available or timeout is reached
+
+    Facade -> Client : getResults(quizId)
+
+    Client -> Controller : GET /api/results/{quizId}
+
+    Controller -> Store : findById(quizId)
+
+    Store --> Controller : QuizResult or null
+
+    alt Result is available
+
+        Controller --> Client : HTTP 200 OK + QuizResult
+
+        Client --> Facade : QuizResult
+
+    else Result is not available
+
+        Controller --> Client : HTTP 404 Not Found
+
+        Client --> Facade : Result unavailable
+
+        Facade -> Facade : Wait 1 second
+
+    end
+
+end
+
+alt Result retrieved successfully
+
+    Facade --> Console : QuizResult
+
+    Console --> User : Display score summary
+
+    Console --> User : Start another quiz or exit
+
+    User -> Console : Select option
+
+    alt Start another quiz
+
+        ref over Console
+            UC-01 - Configure and create quiz
+        end ref
+
+    else Exit
+
+        Console --> User : Goodbye
+
+    end
+
+else Timeout reached or Score Service unavailable
+
+    Facade --> Console : Retrieval error
+
+    Console --> User : Unable to retrieve results
+
+    Console --> User : Retry or exit
+
+    User -> Console : Select option
+
+    alt Retry
+
+        ref over Console, Facade
+            Repeat result retrieval
+        end ref
+
+    else Exit
+
+        Console --> User : Goodbye
+
+    end
+
+end
+
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+
+title QuizApplication - Facade Pattern
+
+class ConsoleApplication {
+    - facade: QuizFacade
+    + run(): void
+}
+
+class QuizFacade {
+    - quizClient: QuizClient
+    - scoreClient: ScoreClient
+
+    + createQuiz(amount: int, category: String, difficulty: Difficulty): String
+    + getCurrentQuestion(quizId: String): QuestionView
+    + submitAnswer(quizId: String, answer: int): void
+    + submitQuiz(quizId: String): void
+    + getResults(quizId: String): QuizResult
+}
+
+class QuizClient {
+    - baseUrl: String
+
+    + createQuiz(amount: int, category: String, difficulty: Difficulty): String
+    + getCurrentQuestion(quizId: String): QuestionView
+    + submitAnswer(quizId: String, answer: int): void
+    + submitQuiz(quizId: String): void
+}
+
+class ScoreClient {
+    - baseUrl: String
+
+    + getResults(quizId: String): QuizResult
+}
+
+ConsoleApplication --> QuizFacade : uses
+
+QuizFacade --> QuizClient
+QuizFacade --> ScoreClient
+
+note bottom of QuizClient
+    Communicates with Quiz Service
+    through REST API
+end note
+
+note bottom of ScoreClient
+    Communicates with Score Service
+    through REST API
+end note
+
+@enduml

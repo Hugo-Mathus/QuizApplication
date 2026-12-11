@@ -1,0 +1,53 @@
+@startuml
+
+title QuizApplication - Adapter Pattern
+
+interface QuestionProvider {
+    + getQuestions(amount: int, category: String, difficulty: Difficulty): List<Question>
+}
+
+class TriviaAPIAdapter {
+    - apiClient: TriviaAPIClient
+    + getQuestions(amount: int, category: String, difficulty: Difficulty): List<Question>
+    - convertQuestion(data: TriviaQuestion): Question
+}
+
+class TriviaAPIClient {
+    - baseUrl: String
+    + fetchQuestions(amount: int, category: String, difficulty: Difficulty): List<TriviaQuestion>
+}
+
+class TriviaQuestion {
+    - type: String
+    - category: String
+    - difficulty: String
+    - question: String
+    - correctAnswer: String
+    - incorrectAnswers: List<String>
+}
+
+class QuizService
+
+interface Question
+
+abstract class QuestionFactory
+
+class MultipleChoiceFactory
+
+class TrueFalseFactory
+
+QuizService --> QuestionProvider : uses
+
+QuestionProvider <|.. TriviaAPIAdapter
+
+TriviaAPIAdapter --> TriviaAPIClient : adapts
+
+TriviaAPIClient ..> TriviaQuestion : returns
+
+TriviaAPIAdapter ..> QuestionFactory : uses
+TriviaAPIAdapter ..> Question : returns
+
+QuestionFactory <|-- MultipleChoiceFactory
+QuestionFactory <|-- TrueFalseFactory
+
+@enduml

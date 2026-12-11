@@ -1,0 +1,62 @@
+@startuml
+
+title QuizApplication - Iterator Pattern
+
+interface QuestionIterator {
+    + hasNext(): boolean
+    + next(): Question
+}
+
+class QuizIterator {
+    - questions: List<Question>
+    - position: int
+
+    + QuizIterator(questions: List<Question>)
+    + hasNext(): boolean
+    + next(): Question
+}
+
+interface QuestionCollection {
+    + createIterator(): QuestionIterator
+}
+
+class Quiz {
+    - id: String
+    - numberOfQuestions: int
+    - category: String
+    - difficulty: Difficulty
+    - questions: List<Question>
+
+    + createIterator(): QuestionIterator
+}
+
+interface Question {
+    + getText(): String
+    + getOptions(): List<String>
+    + getCorrectAnswer(): String
+}
+
+class QuizSession {
+    - quiz: Quiz
+    - iterator: QuestionIterator
+    - currentQuestion: Question
+
+    + getCurrentQuestion(): Question
+    - advanceQuestion(): void
+}
+
+QuestionIterator <|.. QuizIterator
+
+QuestionCollection <|.. Quiz
+
+Quiz ..> QuizIterator : creates
+
+Quiz "1" o-- "1..10" Question : contains
+
+QuizIterator --> Question : traverses
+
+QuizSession --> QuestionIterator : uses
+QuizSession --> Quiz
+QuizSession --> Question : current question
+
+@enduml

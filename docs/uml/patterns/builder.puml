@@ -1,0 +1,52 @@
+@startuml
+
+title QuizApplication - Builder Pattern
+
+class Quiz {
+    - id: String
+    - numberOfQuestions: int
+    - category: String
+    - difficulty: Difficulty
+    - questions: List<Question>
+
+    + getId(): String
+    + getNumberOfQuestions(): int
+    + getCategory(): String
+    + getDifficulty(): Difficulty
+    + getQuestions(): List<Question>
+}
+
+class QuizBuilder {
+    - numberOfQuestions: int
+    - category: String
+    - difficulty: Difficulty
+    - questions: List<Question>
+
+    + setNumberOfQuestions(number: int): QuizBuilder
+    + setCategory(category: String): QuizBuilder
+    + setDifficulty(difficulty: Difficulty): QuizBuilder
+    + setQuestions(questions: List<Question>): QuizBuilder
+    + build(): Quiz
+}
+
+enum Difficulty {
+    EASY
+    MEDIUM
+    HARD
+}
+
+interface Question {
+    + getText(): String
+    + getOptions(): List<String>
+    + getCorrectAnswer(): String
+}
+
+QuizBuilder ..> Quiz : builds
+
+Quiz "1" o-- "1..10" Question : contains
+
+Quiz --> Difficulty
+QuizBuilder --> Difficulty
+QuizBuilder --> Question
+
+@enduml

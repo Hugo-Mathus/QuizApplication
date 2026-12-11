@@ -1,0 +1,47 @@
+@startuml
+
+title QuizApplication - Component Diagram
+
+actor User
+
+cloud "Open Trivia Database" as TriviaAPI
+
+rectangle "QuizApplication" {
+
+    component "Console Application" as Console
+
+    component "Quiz Service" as QuizService
+
+    queue "RabbitMQ\nquiz.submissions" as Broker
+
+    component "Score Service" as ScoreService
+}
+
+User --> Console : Interact
+
+Console --> QuizService : REST / JSON
+
+QuizService --> TriviaAPI : HTTP / JSON
+
+QuizService --> Broker : Publish QuizSubmitted
+
+Broker --> ScoreService : Deliver QuizSubmitted
+
+Console --> ScoreService : REST / JSON\nRetrieve results
+
+note left of QuizService
+    Retrieve questions
+    Create quizzes
+    Manage sessions
+    Record answers
+    Submit completed quizzes
+end note
+
+note left of ScoreService
+    Calculate scores
+    Apply scoring strategies
+    Store results
+    Provide results
+end note
+
+@enduml

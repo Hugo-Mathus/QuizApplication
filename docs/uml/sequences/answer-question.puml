@@ -1,0 +1,106 @@
+@startuml
+
+title QuizApplication - Answer Question Sequence
+
+actor User
+
+participant ConsoleApplication as Console
+participant QuizFacade as Facade
+participant QuizClient as Client
+participant QuizController as Controller
+participant QuizService as Service
+participant QuizSessionStore as Store
+participant QuizSession as Session
+participant InProgressState as State
+participant QuestionIterator as Iterator
+
+loop While unanswered questions remain
+
+    Console -> Facade : getCurrentQuestion(quizId)
+    Facade -> Client : getCurrentQuestion(quizId)
+
+    Client -> Controller : GET /api/quizzes/{quizId}/question
+
+    Controller -> Service : getCurrentQuestion(quizId)
+
+    Service -> Store : findById(quizId)
+    Store --> Service : QuizSession
+
+    Service -> Session : getCurrentQuestion()
+    Session --> Service : Question
+
+    Service -> Service : Convert Question to QuestionView
+
+    Service --> Controller : QuestionView
+    Controller --> Client : HTTP 200 OK + QuestionView
+    Client --> Facade : QuestionView
+    Facade --> Console : QuestionView
+
+    Console --> User : Display question and numbered options
+
+    User -> Console : Enter answer number
+
+    Console -> Facade : submitAnswer(quizId, answer)
+    Facade -> Client : submitAnswer(quizId, answer)
+
+    Client -> Controller : POST /api/quizzes/{quizId}/answers
+
+    Controller -> Service : submitAnswer(quizId, answer)
+
+    Service -> Store : findById(quizId)
+    Store --> Service : QuizSession
+
+    Service -> Session : submitAnswer(answer)
+    Session -> State : submitAnswer(session, answer)
+
+    State -> State : Validate answer
+
+    alt Valid answer
+
+        State -> Session : Record answer
+
+        Session -> Iterator : hasNext()
+        Iterator --> Session : boolean
+
+        alt More questions remain
+
+            Session -> Iterator : next()
+            Iterator --> Session : Question
+
+            Session -> Session : Update current question
+
+        else Final question answered
+
+            State -> Session : setState(CompletedState)
+
+        end
+
+        State --> Session : Answer accepted
+        Session --> Service : Success
+
+        Service --> Controller : Answer accepted + session status
+        Controller --> Client : HTTP 200 OK
+        Client --> Facade : Success + session status
+        Facade --> Console : Success + session status
+
+        Console --> User : Answer recorded
+
+    else Invalid answer
+
+        State --> Session : Invalid answer
+        Session --> Service : Validation error
+        Service --> Controller : Validation error
+
+        Controller --> Client : HTTP 400 Bad Request
+        Client --> Facade : Error
+        Facade --> Console : Error
+
+        Console --> User : Invalid answer. Try again.
+
+    end
+
+end
+
+Console --> User : All questions completed
+
+@enduml
